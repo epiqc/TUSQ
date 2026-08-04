@@ -7,9 +7,11 @@ You will need CMake 3.20+, CUDA (nvcc), and [NVIDIA cuQuantum](https://developer
 
 ### Setup script
 
-`./install.sh` detects what's already on your machine and only installs what's
-missing — it will not reinstall a working GPU driver, and it will not install
-CUDA/cuQuantum/CUnit if it finds them already in place. It assumes:
+`./install.sh` detects what's already on your machine and only installs
+what's missing — it will not reinstall a working GPU driver, and it will not
+install CUDA/cuQuantum/CUnit if it finds them already in place.
+
+**1. Prerequisites**
 
 - a Debian/Ubuntu-like system with `apt`
 - an NVIDIA GPU with a driver already installed (the script checks `nvidia-smi`
@@ -19,19 +21,21 @@ CUDA/cuQuantum/CUnit if it finds them already in place. It assumes:
   toolkit) is actually needed
 - Python 3 with `pip` available
 
-It installs missing pieces without sudo where possible: cuQuantum and CUnit
-are fetched as tarballs into `$HOME/cuquantum` and `$HOME/cunit`, and missing
-Python packages (`numpy`, `pandas`, `matplotlib`) go in via `pip install --user`.
+**2. Steps**
 
-At the end it prints the `CUQUANTUM_DIR`/`CUNIT_DIR` values it resolved (either
-pre-existing or newly installed). **Add these exports to your shell rc file**
-(`~/.bashrc`, `~/.zshrc`, ...) so they're set for every future shell:
+1. Run `./install.sh`. It installs missing pieces without sudo where
+   possible: cuQuantum and CUnit are fetched as tarballs into
+   `$HOME/cuquantum` and `$HOME/cunit`, and missing Python packages (`numpy`,
+   `pandas`, `matplotlib`) go in via `pip install --user`.
+2. Add the `CUQUANTUM_DIR`/`CUNIT_DIR` exports it prints at the end to your
+   shell rc file (`~/.bashrc`, `~/.zshrc`, ...) so they're set for every
+   future shell:
 
-```bash
-export CUQUANTUM_DIR=/path/to/cuquantum   # printed by install.sh
-export CUNIT_DIR=/path/to/cunit           # printed by install.sh
-export LD_LIBRARY_PATH=$CUQUANTUM_DIR/lib:$LD_LIBRARY_PATH
-```
+   ```bash
+   export CUQUANTUM_DIR=/path/to/cuquantum   # printed by install.sh
+   export CUNIT_DIR=/path/to/cunit           # printed by install.sh
+   export LD_LIBRARY_PATH=$CUQUANTUM_DIR/lib:$LD_LIBRARY_PATH
+   ```
 
 ### Quick build
 
@@ -50,11 +54,14 @@ python3 benchmarks/benchmark.py
 
 ## Running an IQP circuit (`benchmarks/run_iqp.py`)
 
-`benchmarks/run_iqp.py` loads a circuit from `benchmarks/test.json` (Cirq's
-JSON format), exports it to OpenQASM 2.0, transpiles it in Qiskit to the gate
-set TUSQ's parser supports (`h, x, sx, y, z, cx, rx, ry, rzz, u2, u3`), then
-runs it on the real TUSQ GPU simulator via `build/tusq` and computes `<Z0>`
-(the expectation value of Z on qubit 0) from the returned samples.
+`benchmarks/run_iqp.py`:
+- loads a circuit from `benchmarks/test.json` (Cirq's JSON format)
+- exports it to OpenQASM 2.0
+- transpiles it in Qiskit to the gate set TUSQ's parser supports
+  (`h, x, sx, y, z, cx, rx, ry, rzz, u2, u3`)
+- runs it on the real TUSQ GPU simulator via `build/tusq`
+- computes `<Z0>` (the expectation value of Z on qubit 0) from the returned
+  samples
 
 Requires `cirq` and `qiskit` (`pip install --user cirq qiskit`) in addition to
 the base setup above. Run from the repo root:
@@ -63,7 +70,7 @@ the base setup above. Run from the repo root:
 python3 benchmarks/run_iqp.py
 ```
 
-**Where results go:**
+**Output:**
 - The transpiled circuit is written to `benchmarks/iqp_circuit.qasm`.
 - `build/tusq` is built automatically if it doesn't exist yet.
 - Everything else — the Cirq circuit, the QASM, the transpiled circuit
