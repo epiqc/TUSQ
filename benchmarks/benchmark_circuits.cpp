@@ -9,6 +9,7 @@
 #include "trie_circuit.hpp"
 #include <chrono>
 #include <getopt.h>
+#include <fstream>
 
 #define M_PI 3.14159265358979323846
 
@@ -64,6 +65,7 @@ int main(int argc , char** argv){
     bool fix_keys = false;
     int num_runs_smart_sampling = 10;
     int global_process_id = 0;
+    std::string samples_file;
 
     struct option long_options[] = {
         {"n_qubits", required_argument, 0, 'q'},
@@ -80,11 +82,12 @@ int main(int argc , char** argv){
         {"fix_keys", no_argument, 0, 'f'},
         {"num_runs_smart_sampling", required_argument, 0, 'r'},
         {"global_process_id", required_argument, 0, 'i'},
+        {"samples_file", required_argument, 0, 'S'},
         {0, 0, 0, 0}
     };
 
     int opt;
-    while ((opt = getopt_long(argc, argv, "q:s:ndop:b:g:c:t:k:fr:i:", long_options, NULL)) != -1) {
+    while ((opt = getopt_long(argc, argv, "q:s:ndop:b:g:c:t:k:fr:i:S:", long_options, NULL)) != -1) {
         switch (opt) {
             case 'q':
                 n_qubits = std::atoi(optarg);
@@ -133,8 +136,11 @@ int main(int argc , char** argv){
             case 'i':
                 global_process_id = std::atoi(optarg);
                 break;
+            case 'S':
+                samples_file = optarg;
+                break;
             default:
-                fprintf(stderr, "Usage: %s --n_qubits <int> --n_shots <int> [--add_bitflip_noise] [--add_depolarizing_noise] [--prob <double>] --beta <float> --gamma <float> --circuit_type <string>\n", argv[0]);
+                fprintf(stderr, "Usage: %s --n_qubits <int> --n_shots <int> [--add_bitflip_noise] [--add_depolarizing_noise] [--prob <double>] --beta <float> --gamma <float> --circuit_type <string> [--samples_file <path>]\n", argv[0]);
                 exit(EXIT_FAILURE);
         }
     }
@@ -198,4 +204,15 @@ int main(int argc , char** argv){
     }
 
     std::vector<custatevecIndex_t> samples = do_benchmark(c, n_qubits, n_shots, smart_sampling);
+
+    if (!samples_file.empty()) {
+        std::ofstream out(samples_file);
+        if (!out.is_open()) {
+            fprintf(stderr, "Error: could not open --samples_file '%s' for writing.\n", samples_file.c_str());
+            exit(EXIT_FAILURE);
+        }
+        for (custatevecIndex_t const &sample : samples) {
+            out << sample << "\n";
+        }
+    }
 }

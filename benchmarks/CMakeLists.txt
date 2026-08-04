@@ -102,18 +102,20 @@ target_link_libraries(
   cutensornet
 )
 
-add_executable(
-  benchmark_data_qasm
-  benchmark_data_qasm.cpp
-  ../src/helper.cpp
-  ../src/qasm/qasm_parser.cpp
-)
-
-target_compile_options(benchmark_data_qasm PUBLIC -std=c++17)
-
-target_link_libraries(
-  benchmark_data_qasm
-  cudart
-  custatevec
-  cutensornet
-)
+# benchmark_data_qasm.cpp does not exist in the repo (never committed), so this
+# target is disabled until it's added back.
+# add_executable(
+#   benchmark_data_qasm
+#   benchmark_data_qasm.cpp
+#   ../src/helper.cpp
+#   ../src/qasm/qasm_parser.cpp
+# )
+#
+# target_compile_options(benchmark_data_qasm PUBLIC -std=c++17)
+#
+# target_link_libraries(
+#   benchmark_data_qasm
+#   cudart
+#   custatevec
+#   cutensornet
+# )
